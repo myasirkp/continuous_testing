@@ -1,0 +1,43 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        
+    - name: Run optimized tests with pytest-testmon
+      run: |
+        # Run tests and collect dependency data to optimize future runs
+        pytest --testmon
+        
+    - name: Run Mutation Tests
+      # Mutation testing can be slow, so typically it's run on main or PRs
+      if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+      run: |
+        mutmut run || echo "Mutation tests found surviving mutants. Check report for details."
+        mutmut html
+        
+    - name: Upload Mutation Report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mutation-report
+        path: html/

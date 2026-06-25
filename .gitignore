@@ -1,0 +1,23 @@
+# Virtual environment
+venv/
+env/
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Pytest and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.testmondata
+
+# Mutmut
+.mutmut-cache
+html/
+
+# IDEs
+.idea/
+.vscode/
